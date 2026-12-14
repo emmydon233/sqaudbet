@@ -35,6 +35,7 @@ async function runHeartbeat({ otherLastSeen, matchStatus = "in_progress", existi
     "@/lib/pool/access": { checkPoolAccess: async () => ({ ok: true }) },
     "@/lib/pool/pause": require("./_pause_shim.cjs"),
     "@/lib/pool/authoritative": { initialPoolState: () => ({}) },
+    "@/lib/pool/turn": { expireDueTurn: async () => ({ expired: false, reason: "not_due" }) },
   };
   const m = { exports: {} };
   new Function("module", "exports", "require", js)(m, m.exports, (n) => { if (!(n in mods)) throw new Error("unexpected import " + n); return mods[n]; });

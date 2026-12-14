@@ -741,7 +741,7 @@ function buildLights(): void {
   scene.add(key, key.target);
 
   // Warm directional wash lifts the felt evenly. Directionals have NO distance falloff,
-  // so their contribution is identical on every device â€” the backbone of portable brightness.
+  // so their contribution is identical on every device — the backbone of portable brightness.
   const wash = new THREE.DirectionalLight(0xffd9a0, 1.0);
   wash.position.set(1.6, 5.6, 1.4);
   wash.target.position.set(0, TABLE.surfaceY, 0);
@@ -1459,7 +1459,7 @@ function resolveShot(): void {
   if (foul) {
     game.turn = 1 - game.turn;
     game.status = `${player.name} fouls (${reasons.join(', ')}). ${game.players[game.turn].name} has the table.`;
-    showBanner('Foul Â· turn changes');
+    showBanner('Foul · turn changes');
   } else if (legalPocket) {
     const groupMessage = player.group ? ` ${player.name} is ${player.group === 'solid' ? 'solids' : 'stripes'}.` : '';
     game.status = `${player.name} pockets legally and keeps shooting.${groupMessage}`;

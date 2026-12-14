@@ -1,4 +1,4 @@
-﻿
+
 import { NextRequest, NextResponse } from "next/server";
 import { verifySuperAdminToken } from "@/utils/supabase/server-admin";
 
@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
       a.db
         .from("payment_transactions")
         .select(
-          "reference,user_id,amount_kobo,fee_kobo,net_credit_kobo,status,transfer_reference,created_at,admin_note"
+          "reference,user_id,amount_kobo,fee_kobo,net_credit_kobo,status,transfer_reference,sender_account_name,created_at,admin_note"
         )
         .eq("provider", "opay_manual")
         .order("created_at", { ascending: false })

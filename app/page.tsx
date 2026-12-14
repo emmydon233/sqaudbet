@@ -16,6 +16,7 @@ type Game = {
   glow: string;
   accent: string;
   route: string;
+  comingSoon?: boolean;
 };
 
 const games: Game[] = [
@@ -54,6 +55,7 @@ const games: Game[] = [
     glow: "rgba(251, 191, 36, 0.24)",
     accent: "text-amber-300",
     route: "/ludo",
+    comingSoon: true,
   },
 ];
 
@@ -85,6 +87,7 @@ export default function Home() {
   }, []);
 
   function openGame(game: Game) {
+    if (game.comingSoon) return;
     if (!user) {
       router.push(`/login?next=${encodeURIComponent(game.route)}`);
       return;
@@ -225,7 +228,6 @@ export default function Home() {
                 <span className="inline-block max-w-28 truncate text-xs text-slate-300 sm:max-w-36 sm:text-sm">
                   {user.user_metadata?.username ||
                     user.user_metadata?.full_name ||
-                    user.email?.split("@")[0] ||
                     "Player"}
                 </span>
                 <button
@@ -387,9 +389,10 @@ export default function Home() {
                   <button
                     onClick={() => openGame(game)}
                     type="button"
+                    disabled={game.comingSoon}
                     className="squad-action mt-6 flex min-h-12 w-full touch-manipulation items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-sm font-bold text-white hover:border-emerald-300/30 hover:bg-emerald-300/10"
                   >
-                    <span>Play {game.name}</span>
+                    <span>{game.comingSoon ? `${game.name} - Coming Soon` : `Play ${game.name}`}</span>
                     <span className="text-lg text-emerald-300 transition-transform group-hover:translate-x-1">
                       &#8594;
                     </span>

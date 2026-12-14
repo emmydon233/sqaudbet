@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import UidCard from "@/components/uid-card";
+import ContinueGame from "@/components/continue-game";
+import MoneyNotifications from "@/components/money-notifications";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../utils/supabase/client";
 
@@ -47,6 +50,7 @@ const games = [
     players: "2–4 players",
     icon: "L",
     description: "Race your pieces to victory.",
+    comingSoon: true,
   },
 ];
 
@@ -79,7 +83,6 @@ export default function DashboardPage() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
-  const [email, setEmail] = useState("");
   const [profile, setProfile] = useState<PlayerProfile | null>(null);
   const [notice, setNotice] = useState("");
 
@@ -100,6 +103,8 @@ export default function DashboardPage() {
   const [respondingToChallenge, setRespondingToChallenge] =
     useState<string | null>(null);
   const [challengeLoadError, setChallengeLoadError] = useState("");
+  // Display only. The server re-checks the balance when a challenge is accepted.
+  const [availableKobo, setAvailableKobo] = useState<number | null>(null);
   const [activeWhotMatch, setActiveWhotMatch] = useState<ActiveWhotMatch | null>(null);
 
   useEffect(() => {
@@ -127,7 +132,6 @@ export default function DashboardPage() {
 
         const user = data.user;
 
-        setEmail(user.email ?? "");
         setProfile({
           id: user.id,
           username: user.user_metadata?.username ?? "Player",
@@ -300,6 +304,13 @@ export default function DashboardPage() {
 
     if (authError || !authData.user) return;
 
+    const { data: walletRow } = await supabase
+      .from("wallets")
+      .select("available_balance_kobo")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    setAvailableKobo(Number(walletRow?.available_balance_kobo ?? 0));
+
     const { data: challenges, error } = await supabase
       .from("challenges")
       .select(
@@ -433,6 +444,11 @@ export default function DashboardPage() {
 
     if (!selectedPlayer) return;
 
+    if (challengeGame === "Ludo") {
+      setChallengeMessage("Ludo is Coming Soon. Choose 8-ball Pool or Whot.");
+      return;
+    }
+
     const stake = Number(stakeAmount);
 
     const stakeIssue = stakeProblem(stake);
@@ -524,7 +540,12 @@ export default function DashboardPage() {
             details: error.details,
             hint: error.hint,
           });
-          setNotice("Could not accept challenge: " + error.message);
+          setNotice(
+            error.code === "SB402" ||
+              /insufficient funds/i.test(error.message)
+              ? "Cannot accept challenge due to insufficient funds."
+              : "Could not accept challenge: " + error.message
+          );
           await loadIncomingChallenges();
           return;
         }
@@ -680,20 +701,25 @@ export default function DashboardPage() {
               @{profile?.username ?? "Player"}
             </h2>
 
-            <p className="mt-2 break-all text-sm text-slate-400">{email}</p>
-
             <p className="mt-3 text-sm text-slate-300">
               {[profile?.city, profile?.state].filter(Boolean).join(", ") ||
                 "Location not added"}
             </p>
           </div>
 
+          <UidCard />
+          <MoneyNotifications />
+
           <div className="rounded-2xl border border-emerald-900 bg-emerald-950/30 p-6">
-            <p className="text-sm text-emerald-300">Virtual coins</p>
-            <h2 className="mt-2 text-3xl font-black">Coming soon</h2>
+            <p className="text-sm text-emerald-300">Wallet balance</p>
+            <h2 className="mt-2 text-3xl font-black">
+              {availableKobo === null ? "..." : naira(availableKobo / 100)}
+            </h2>
             <p className="mt-3 text-sm text-slate-400">
-              The virtual wallet will be connected to the database in the next
-              stage.
+              Real money available to stake.{" "}
+              <a href="/wallet" className="font-semibold text-emerald-300 underline">
+                Open wallet
+              </a>
             </p>
           </div>
         </section>
@@ -753,6 +779,28 @@ export default function DashboardPage() {
                   </span>
                 </p>
 
+                <p className="mt-1 text-sm text-slate-400">
+                  Your available balance:{" "}
+                  <span className="font-semibold">
+                    {availableKobo === null ? "Loading..." : naira(availableKobo / 100)}
+                  </span>
+                </p>
+
+                {availableKobo !== null &&
+                  availableKobo < Number(challenge.stake_amount) * 100 && (
+                    <p
+                      role="alert"
+                      className="mt-2 rounded-lg bg-red-950 p-3 text-sm text-red-200"
+                    >
+                      Cannot accept challenge due to insufficient funds. You need{" "}
+                      {naira(Number(challenge.stake_amount))} but have{" "}
+                      {naira(availableKobo / 100)}.{" "}
+                      <a href="/wallet" className="font-semibold underline">
+                        Add funds
+                      </a>
+                    </p>
+                  )}
+
                 <p className="mt-1 text-sm text-slate-500">
                   Status: {challenge.status}
                 </p>
@@ -787,6 +835,8 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        <ContinueGame />
+
         <section id="games" className="mt-12 scroll-mt-6">
           <p className="font-semibold uppercase tracking-widest text-emerald-400">
             Choose your game
@@ -814,20 +864,26 @@ export default function DashboardPage() {
                   {game.description}
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    const destination = game.name === "8-ball Pool"
-                      ? "/pool3d"
-                      : game.name === "Whot"
-                        ? "/whot"
-                        : "/ludo";
-                    router.push(destination);
-                  }}
-                  className="mt-5 min-h-12 w-full touch-manipulation rounded-xl bg-slate-800 px-4 py-3 font-semibold hover:bg-emerald-400 hover:text-slate-950 active:scale-[0.99]"
-                >
-                  Select {game.name}
-                </button>
+                {"comingSoon" in game && game.comingSoon ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="mt-5 min-h-12 w-full cursor-not-allowed rounded-xl bg-slate-800 px-4 py-3 font-semibold text-slate-400 opacity-70"
+                  >
+                    Coming Soon
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      router.push(game.name === "8-ball Pool" ? "/pool3d" : "/whot");
+                    }}
+                    className="mt-5 min-h-12 w-full touch-manipulation rounded-xl bg-slate-800 px-4 py-3 font-semibold hover:bg-emerald-400 hover:text-slate-950 active:scale-[0.99]"
+                  >
+                    Select {game.name}
+                  </button>
+                )}
               </article>
             ))}
           </div>
@@ -925,7 +981,7 @@ export default function DashboardPage() {
               >
                 <option value="8-ball Pool">8-ball Pool</option>
                 <option value="Whot">Whot</option>
-                <option value="Ludo">Ludo</option>
+                <option value="Ludo" disabled>Ludo (Coming Soon)</option>
               </select>
 
               <label className="mt-4 block text-sm text-slate-300">

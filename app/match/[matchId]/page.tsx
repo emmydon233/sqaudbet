@@ -66,9 +66,7 @@ function MatchLobbyContent() {
     }
 
     if (!data) {
-      setErrorMessage(
-        "This match was not found, or your account cannot access it."
-      );
+      setErrorMessage("Please connect with a registered user to play.");
       setLoading(false);
       return;
     }
@@ -77,7 +75,13 @@ function MatchLobbyContent() {
       authData.user.id !== data.player1_id &&
       authData.user.id !== data.player2_id
     ) {
-      setErrorMessage("You are not a player in this match.");
+      setErrorMessage("Please connect with a registered user to play.");
+      setLoading(false);
+      return;
+    }
+
+    if (String(data.game ?? "").toLowerCase().includes("ludo")) {
+      setErrorMessage("Ludo is Coming Soon and cannot be played yet.");
       setLoading(false);
       return;
     }
@@ -272,7 +276,7 @@ function MatchLobbyContent() {
           href="/dashboard"
           className="text-sm text-emerald-300 hover:text-emerald-200"
         >
-          â† Back to dashboard
+          ← Back to dashboard
         </Link>
 
         <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
@@ -294,18 +298,18 @@ function MatchLobbyContent() {
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-slate-700 p-4">
-                  <p className="text-sm text-slate-400">Player 1 Â· Challenger</p>
+                  <p className="text-sm text-slate-400">Player 1 · Challenger</p>
                   <p className="mt-2 text-lg font-semibold">{names.player1}</p>
                   <p className={`mt-2 text-sm ${match.player1_ready ? "text-emerald-300" : "text-amber-300"}`}>
-                    {match.player1_ready ? "âœ“ Ready" : "Waiting to get ready"}
+                    {match.player1_ready ? "✓ Ready" : "Waiting to get ready"}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-slate-700 p-4">
-                  <p className="text-sm text-slate-400">Player 2 Â· Recipient</p>
+                  <p className="text-sm text-slate-400">Player 2 · Recipient</p>
                   <p className="mt-2 text-lg font-semibold">{names.player2}</p>
                   <p className={`mt-2 text-sm ${match.player2_ready ? "text-emerald-300" : "text-amber-300"}`}>
-                    {match.player2_ready ? "âœ“ Ready" : "Waiting to get ready"}
+                    {match.player2_ready ? "✓ Ready" : "Waiting to get ready"}
                   </p>
                 </div>
               </div>
@@ -318,7 +322,7 @@ function MatchLobbyContent() {
                 <div className="flex justify-between gap-4">
                   <span className="text-slate-400">Stake per player</span>
                   <span className="font-semibold">
-                    â‚¦{Number(match.stake_amount).toLocaleString("en-NG")}
+                    ₦{Number(match.stake_amount).toLocaleString("en-NG")}
                   </span>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -351,7 +355,7 @@ function MatchLobbyContent() {
                     {readyLoading
                       ? "Confirming..."
                       : myReady
-                        ? "You are ready â€” waiting for opponent"
+                        ? "You are ready — waiting for opponent"
                         : "I'm Ready"}
                   </button>
 

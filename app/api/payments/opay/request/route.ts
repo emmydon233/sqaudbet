@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
 
@@ -22,6 +22,17 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const amountNaira = Number(body.amountNaira);
+    const senderAccountName =
+      typeof body.senderAccountName === "string"
+        ? body.senderAccountName.trim()
+        : "";
+
+    if (senderAccountName.length < 2 || senderAccountName.length > 100) {
+      return NextResponse.json(
+        { error: "Enter a valid name for the bank account you are transferring from." },
+        { status: 400 }
+      );
+    }
 
     if (
       !Number.isInteger(amountNaira) ||
@@ -41,6 +52,7 @@ export async function POST(request: NextRequest) {
       user_id: auth.user.id,
       provider: "opay_manual",
       amount_kobo: amountNaira * 100,
+      sender_account_name: senderAccountName,
       currency: "NGN",
       status: "pending",
     });

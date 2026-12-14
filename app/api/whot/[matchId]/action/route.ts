@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
+import { checkMatchAccess } from "@/lib/match-access";
+import { isDrawLikeAction, isDrawPileExhausted } from "@/lib/whot/exhaustion";
 
 export async function POST(
   request: NextRequest,
@@ -37,6 +39,11 @@ export async function POST(
     const cardId = body.cardId ?? null;
     const chosenShape = body.chosenShape ?? null;
     const userId = authData.user.id;
+
+    const whotAccess = await checkMatchAccess(db, matchId, userId, "whot");
+    if (!whotAccess.ok) {
+      return NextResponse.json({ success: false, error: whotAccess.error }, { status: whotAccess.status });
+    }
 
     if (!["play", "draw", "pass", "choose_shape", "market"].includes(action)) {
       return NextResponse.json(
@@ -83,6 +90,32 @@ export async function POST(
           { success: false, paused: true, error: "The game is paused because a player disconnected. Play resumes when they are back." },
           { status: 423 }
         );
+      }
+    }
+
+    // EXHAUSTED DRAW PILE: if the pile is already empty, never call the draw/market functions (they must not
+    // create another pile). Resolve through the existing server-side exhaustion rule instead; it settles once.
+    if (isDrawLikeAction(action)) {
+      const { data: pileSession, error: pileError } = await db
+        .from("whot_game_sessions")
+        .select("game_state, settlement_status")
+        .eq("match_id", matchId)
+        .maybeSingle();
+      if (pileError) {
+        console.error("Whot pile check error:", pileError);
+        return NextResponse.json({ success: false, error: "Could not process your move" }, { status: 500 });
+      }
+      if (pileSession && pileSession.settlement_status === "pending" && isDrawPileExhausted(pileSession.game_state)) {
+        const { data: exhausted, error: exhaustedError } = await db.rpc("whot_resolve_exhaustion", {
+          p_match_id: matchId,
+          p_user_id: userId,
+          p_action: action,
+        });
+        if (exhaustedError) {
+          console.error("Whot exhaustion resolution error:", exhaustedError);
+          return NextResponse.json({ success: false, error: "Could not resolve the exhausted deck" }, { status: 500 });
+        }
+        return NextResponse.json(exhausted, { status: exhausted?.success ? 200 : 400 });
       }
     }
 

@@ -1,8 +1,10 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
 import { checkPoolAccess } from "@/lib/pool/access";
 import { isPoolPaused, POOL_PAUSED_RESPONSE } from "@/lib/pool/pause";
-import { initialPoolState, parseShotInput, simulateShot } from "@/lib/pool/authoritative";
+import { TURN_SECONDS, initialPoolState, parseShotInput, simulateShot } from "@/lib/pool/authoritative";
+
+const TURN_GRACE_MS = 1000;
 
 
 export async function POST(
@@ -37,7 +39,7 @@ export async function POST(
 
     const { data: session, error: sessionError } = await db
       .from("pool_game_sessions")
-      .select("game_state,state_version,settlement_status,disconnect_deadline,player1_disconnected_at,player2_disconnected_at")
+      .select("game_state,state_version,settlement_status,started_at,disconnect_deadline,player1_disconnected_at,player2_disconnected_at")
       .eq("match_id", matchId)
       .maybeSingle();
     if (sessionError || !session) return NextResponse.json({ success: false, error: "The Pool game session is unavailable." }, { status: 409 });
@@ -53,6 +55,20 @@ export async function POST(
 
     const stored = (session.game_state ?? {}) as { snapshot?: unknown; current_player_id?: string };
     const state = (stored.snapshot ?? initialPoolState()) as any;
+
+    // Server-enforced turn clock: a shot that arrives after the 90 s turn has expired is rejected.
+    // The turn is then handed over by the timeout route (same versioned commit), so a late shot and a
+    // timeout racing each other can never both succeed.
+    let turnStart = Number(state.turnStartedAt);
+    if (!Number.isFinite(turnStart) || turnStart <= 0) {
+      turnStart = currentVersion === 0 && session.started_at ? Date.parse(session.started_at) : NaN;
+    }
+    if (Number.isFinite(turnStart) && Date.now() > turnStart + TURN_SECONDS * 1000 + TURN_GRACE_MS) {
+      return NextResponse.json(
+        { success: false, expired: true, error: "Your turn time has expired.", stateVersion: currentVersion },
+        { status: 409 }
+      );
+    }
     const { data: match, error: matchError } = await db
       .from("matches")
       .select("player1_id,player2_id")
@@ -77,7 +93,7 @@ export async function POST(
     // Spin and ball-in-hand placement are inputs to the SAME server simulation; the server rejects
     // a placement unless its own stored snapshot says the player has ball-in-hand.
     const snapshot = simulateShot(state, shot.power, shot.angleRadians, { spinX: shot.spinX, spinY: shot.spinY, cuePlacement: shot.cuePlacement });
-    // Server clock: when the next player's 30-second turn timer starts.
+    // Server clock: when the next player's 90-second turn timer starts.
     (snapshot as any).turnStartedAt = Date.now();
     const nextPlayerId = snapshot.currentPlayer === 0 ? match.player1_id : match.player2_id;
     const winnerId = snapshot.gameOver

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -329,7 +329,7 @@ export default function AdminPage() {
 
 
           <footer className="mt-8 pb-4 text-xs text-slate-500">
-            SquadBet Admin Â· Figures above are calculated from loaded profile records.
+            SquadBet Admin · Figures above are calculated from loaded profile records.
             No financial totals are shown until transaction records are verified.
           </footer>
         </div>
@@ -369,28 +369,28 @@ function AdminInsights() {
 
   const o = data?.overview;
   const cards = [
-    { label:"Pending challenges", value:o?.pendingChallenges ?? 0, detail:"Waiting for invited players", icon:"â—·" },
-    { label:"Active matches", value:o?.activeMatches ?? 0, detail:`${o?.totalMatches ?? 0} match records loaded`, icon:"â—‰" },
-    { label:"Total player wallet balances", value:money(o?.totalPlayerWalletKobo ?? 0), detail:"Combined player wallet funds; counted once", icon:"â‚¦" },
-    { label:"Player funds available", value:money(o?.availableWalletKobo ?? 0), detail:"Funds players can currently use", icon:"â—‰" },
+    { label:"Pending challenges", value:o?.pendingChallenges ?? 0, detail:"Waiting for invited players", icon:"◷" },
+    { label:"Active matches", value:o?.activeMatches ?? 0, detail:`${o?.totalMatches ?? 0} match records loaded`, icon:"◉" },
+    { label:"Total player wallet balances", value:money(o?.totalPlayerWalletKobo ?? 0), detail:"Combined player wallet funds; counted once", icon:"₦" },
+    { label:"Player funds available", value:money(o?.availableWalletKobo ?? 0), detail:"Funds players can currently use", icon:"◉" },
   ];
   return <>
     <section id="finance" className="mt-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">Live database summary</p><h2 className="mt-1 text-xl font-bold">Platform operations</h2></div><button onClick={()=>void load()} disabled={refreshing} className="rounded-xl border border-white/10 px-4 py-2 text-sm hover:bg-white/5 disabled:opacity-50">{refreshing?"Refreshingâ€¦":"Refresh overview"}</button></div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">Live database summary</p><h2 className="mt-1 text-xl font-bold">Platform operations</h2></div><button onClick={()=>void load()} disabled={refreshing} className="rounded-xl border border-white/10 px-4 py-2 text-sm hover:bg-white/5 disabled:opacity-50">{refreshing?"Refreshing…":"Refresh overview"}</button></div>
       {error && <p role="alert" className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-sm text-amber-200">{error}</p>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map((card)=><div key={card.label} className="rounded-2xl border border-white/10 bg-[#101827] p-5"><div className="flex items-center justify-between gap-3"><p className="text-sm text-slate-400">{card.label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-400/10 font-bold text-sky-200">{card.icon}</span></div><p className="mt-5 break-words text-2xl font-bold tabular-nums">{loading?"â€”":card.value}</p><p className="mt-2 text-xs text-slate-500">{card.detail}</p></div>)}</div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map((card)=><div key={card.label} className="rounded-2xl border border-white/10 bg-[#101827] p-5"><div className="flex items-center justify-between gap-3"><p className="text-sm text-slate-400">{card.label}</p><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-400/10 font-bold text-sky-200">{card.icon}</span></div><p className="mt-5 break-words text-2xl font-bold tabular-nums">{loading?"—":card.value}</p><p className="mt-2 text-xs text-slate-500">{card.detail}</p></div>)}</div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Recorded platform earnings</p><p className="mt-2 text-2xl font-bold">{loading?"â€”":money(o?.recordedPlatformEarningsKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Only fee records saved by settlement count; match-fee automation is not connected yet.</p></div>
-        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Verified deposits</p><p className="mt-2 text-2xl font-bold">{loading?"â€”":money(o?.successfulDepositKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Transactions marked successful</p></div>
-        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Deposits awaiting review</p><p className="mt-2 text-2xl font-bold">{loading?"â€”":money(o?.pendingDepositKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Do not credit until funds are confirmed</p></div>
-        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Withdrawals awaiting action</p><p className="mt-2 text-2xl font-bold">{loading?"â€”":money((o?.pendingWithdrawalKobo??0)+(o?.approvedWithdrawalKobo??0))}</p><p className="mt-2 text-xs text-slate-500">Pending plus approved but not marked paid</p></div>
+        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Recorded platform earnings</p><p className="mt-2 text-2xl font-bold">{loading?"—":money(o?.recordedPlatformEarningsKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Only fee records saved by settlement count; match-fee automation is not connected yet.</p></div>
+        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Verified deposits</p><p className="mt-2 text-2xl font-bold">{loading?"—":money(o?.successfulDepositKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Transactions marked successful</p></div>
+        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Deposits awaiting review</p><p className="mt-2 text-2xl font-bold">{loading?"—":money(o?.pendingDepositKobo??0)}</p><p className="mt-2 text-xs text-slate-500">Do not credit until funds are confirmed</p></div>
+        <div className="rounded-2xl border border-white/10 bg-[#101827] p-5"><p className="text-sm text-slate-400">Withdrawals awaiting action</p><p className="mt-2 text-2xl font-bold">{loading?"—":money((o?.pendingWithdrawalKobo??0)+(o?.approvedWithdrawalKobo??0))}</p><p className="mt-2 text-xs text-slate-500">Pending plus approved but not marked paid</p></div>
       </div>
     </section>
     <section id="challenges" className="mt-8 overflow-hidden rounded-2xl border border-white/10 bg-[#101827]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-5 sm:p-6"><div><h2 className="text-xl font-bold">Recent challenges</h2><p className="mt-1 text-sm text-slate-400">Read-only monitoring of the latest challenge activity.</p></div><span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-slate-300">{data?.challenges.length ?? 0} records</span></div>
-      <div className="overflow-x-auto p-5 sm:p-6">{loading?<p className="py-5 text-sm text-slate-400">Loading challenge activityâ€¦</p>:!data?.challenges.length?<p className="py-5 text-sm text-slate-400">No challenge records found.</p>:<table className="w-full min-w-[680px] text-left text-sm"><thead className="text-xs uppercase tracking-wider text-slate-500"><tr><th className="pb-3 pr-4">Game</th><th className="pb-3 pr-4">Stake</th><th className="pb-3 pr-4">Sender</th><th className="pb-3 pr-4">Recipient</th><th className="pb-3 pr-4">Status</th><th className="pb-3">Created</th></tr></thead><tbody>{data.challenges.map(c=><tr key={c.id} className="border-t border-white/5"><td className="py-3 pr-4 font-medium">{c.game}</td><td className="py-3 pr-4">{money(Number(c.stake_amount)*100)}</td><td className="py-3 pr-4 font-mono text-xs">{c.sender_id.slice(0,8)}â€¦</td><td className="py-3 pr-4 font-mono text-xs">{c.recipient_id.slice(0,8)}â€¦</td><td className="py-3 pr-4"><span className="rounded-full border border-white/10 px-2.5 py-1 text-xs capitalize">{c.status}</span></td><td className="py-3 text-slate-400">{new Date(c.created_at).toLocaleDateString("en-NG")}</td></tr>)}</tbody></table>}</div>
+      <div className="overflow-x-auto p-5 sm:p-6">{loading?<p className="py-5 text-sm text-slate-400">Loading challenge activity…</p>:!data?.challenges.length?<p className="py-5 text-sm text-slate-400">No challenge records found.</p>:<table className="w-full min-w-[680px] text-left text-sm"><thead className="text-xs uppercase tracking-wider text-slate-500"><tr><th className="pb-3 pr-4">Game</th><th className="pb-3 pr-4">Stake</th><th className="pb-3 pr-4">Sender</th><th className="pb-3 pr-4">Recipient</th><th className="pb-3 pr-4">Status</th><th className="pb-3">Created</th></tr></thead><tbody>{data.challenges.map(c=><tr key={c.id} className="border-t border-white/5"><td className="py-3 pr-4 font-medium">{c.game}</td><td className="py-3 pr-4">{money(Number(c.stake_amount)*100)}</td><td className="py-3 pr-4 font-mono text-xs">{c.sender_id.slice(0,8)}…</td><td className="py-3 pr-4 font-mono text-xs">{c.recipient_id.slice(0,8)}…</td><td className="py-3 pr-4"><span className="rounded-full border border-white/10 px-2.5 py-1 text-xs capitalize">{c.status}</span></td><td className="py-3 text-slate-400">{new Date(c.created_at).toLocaleDateString("en-NG")}</td></tr>)}</tbody></table>}</div>
     </section>
-    <p className="mt-3 text-xs leading-5 text-slate-500">Total player wallet balances show combined player funds. Recorded platform earnings only include fee entries saved separately; they do not include deposits or playersâ€™ stakes. Reconcile these database figures with actual bank/OPay funds before payouts.</p>
+    <p className="mt-3 text-xs leading-5 text-slate-500">Total player wallet balances show combined player funds. Recorded platform earnings only include fee entries saved separately; they do not include deposits or players’ stakes. Reconcile these database figures with actual bank/OPay funds before payouts.</p>
   </>;
 }
 
@@ -403,6 +403,7 @@ type DepositRequest = {
   net_credit_kobo: number;
   status: string;
   transfer_reference: string | null;
+  sender_account_name: string | null;
   created_at: string;
   admin_note: string | null;
 };
@@ -427,6 +428,7 @@ function PaymentReview() {
   const [usernames, setUsernames] = useState<Record<string, string>>({});
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [notice, setNotice] = useState("");
   const [rejectingReference, setRejectingReference] = useState("");
   const [rejectReason, setRejectReason] = useState("");
@@ -441,53 +443,53 @@ function PaymentReview() {
     `${usernames[id] || "Player"} (${id.slice(0, 8)}…)`;
 
   const load = useCallback(async () => {
-    const { data } = await supabase.auth.getSession();
-    const t = data.session?.access_token;
-    if (!t) return;
+    setRefreshing(true);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const t = data.session?.access_token;
+      if (!t) {
+        setNotice("Your session expired. Sign in again.");
+        return;
+      }
+      setToken(t);
+      const r = await fetch("/api/admin/payments", {
+        headers: { Authorization: `Bearer ${t}` },
+        cache: "no-store"
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) {
+        throw new Error(j?.error || `Could not load payment requests (HTTP ${r.status}).`);
+      }
+      if (!j) throw new Error("Payment API returned an empty or invalid response.");
 
-    setToken(t);
+      const nextDeposits: DepositRequest[] = j.deposits || [];
+      const nextWithdrawals: WithdrawalRequest[] = j.withdrawals || [];
+      setDeposits(nextDeposits);
+      setWithdrawals(nextWithdrawals);
 
-    const r = await fetch("/api/admin/payments", {
-      headers: { Authorization: `Bearer ${t}` },
-      cache: "no-store"
-    });
-
-    const j = await r.json().catch(() => null);
-
-    if (!r.ok) {
-      setNotice(j?.error || `Could not load payment requests (HTTP ${r.status}).`);
-      return;
-    }
-
-    if (!j) {
-      setNotice("Payment API returned an empty or invalid response.");
-      return;
-    }
-
-    const nextDeposits: DepositRequest[] = j.deposits || [];
-    const nextWithdrawals: WithdrawalRequest[] = j.withdrawals || [];
-
-    setDeposits(nextDeposits);
-    setWithdrawals(nextWithdrawals);
-
-    const ids = [...new Set([
-      ...nextDeposits.map((d) => d.user_id),
-      ...nextWithdrawals.map((w) => w.user_id)
-    ])];
-
-    if (ids.length) {
-      const { data: profiles, error } = await supabase
-        .from("profiles")
-        .select("id,username")
-        .in("id", ids);
-
-      if (!error && profiles) {
+      const ids = [...new Set([
+        ...nextDeposits.map((d) => d.user_id),
+        ...nextWithdrawals.map((w) => w.user_id)
+      ])];
+      if (ids.length) {
+        const { data: profiles, error } = await supabase
+          .from("profiles")
+          .select("id,username")
+          .in("id", ids);
+        if (error) throw error;
         const names: Record<string, string> = {};
-        profiles.forEach((p) => {
+        (profiles || []).forEach((p) => {
           names[p.id] = p.username || "Player";
         });
         setUsernames(names);
+      } else {
+        setUsernames({});
       }
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not load payment requests.");
+    } finally {
+      setRefreshing(false);
     }
   }, []);
 
@@ -530,11 +532,14 @@ function PaymentReview() {
         body: JSON.stringify({ kind, reference, action, note })
       });
 
-      const j = await r.json();
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(j?.error || "Review failed");
+      if (!j?.ok) throw new Error("The server did not confirm the payment update.");
 
-      if (!r.ok) throw new Error(j.error || "Review failed");
-
-      setNotice(`${kind} request ${action}d successfully.`);
+      const actionLabel =
+        action === "paid" ? "marked paid" :
+        action === "approve" ? "approved" : "rejected";
+      setNotice(`${kind} request ${actionLabel} successfully.`);
       if (kind === "withdrawal" && action === "reject") {
         setRejectingReference("");
         setRejectReason("");
@@ -558,15 +563,15 @@ function PaymentReview() {
         </div>
         <button
           onClick={() => void load()}
-          disabled={busy}
+          disabled={busy || refreshing}
           className="rounded-xl border border-white/10 px-4 py-2 text-sm hover:bg-white/5"
         >
-          Refresh requests
+          {refreshing ? "Refreshing..." : "Refresh requests"}
         </button>
       </div>
 
       {notice && (
-        <p role="status" className="mt-4 rounded-xl bg-slate-950 p-3 text-sm text-emerald-200">
+        <p role="status" className="mt-4 rounded-xl bg-slate-950 p-3 text-sm text-slate-200">
           {notice}
         </p>
       )}
@@ -585,6 +590,7 @@ function PaymentReview() {
                 <th className="py-2 pr-3">Gross deposit</th>
                 <th className="py-2 pr-3">5% fee</th>
                 <th className="py-2 pr-3">Wallet credit</th>
+                <th className="py-2 pr-3">Full sender account holder name</th>
                 <th className="py-2 pr-3">Transfer ref</th>
                 <th className="py-2 pr-3">Status</th>
                 <th className="py-2">Actions</th>
@@ -598,6 +604,7 @@ function PaymentReview() {
                   <td className="py-3 pr-3">{money(d.amount_kobo)}</td>
                   <td className="py-3 pr-3">{money(d.fee_kobo)}</td>
                   <td className="py-3 pr-3 font-semibold text-emerald-300">{money(d.net_credit_kobo)}</td>
+                  <td className="py-3 pr-3">{d.sender_account_name || "Not provided"}</td>
                   <td className="py-3 pr-3 font-mono text-xs">{d.transfer_reference || "—"}</td>
                   <td className="py-3 pr-3 capitalize">{d.status}</td>
                   <td className="py-3">
@@ -605,14 +612,14 @@ function PaymentReview() {
                       {d.status === "pending" && (
                         <>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => void act("deposit", d.reference, "approve")}
                             className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950"
                           >
                             Verify & credit
                           </button>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => void act("deposit", d.reference, "reject")}
                             className="rounded-lg border border-red-400/30 px-3 py-2 text-xs text-red-200"
                           >
@@ -667,14 +674,14 @@ function PaymentReview() {
                       {w.status === "pending" && (
                         <>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => void act("withdrawal", w.reference, "approve")}
                             className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950"
                           >
                             Approve
                           </button>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => {
                               setRejectingReference(w.reference);
                               setRejectReason("");
@@ -688,14 +695,14 @@ function PaymentReview() {
                       {w.status === "approved" && (
                         <>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => void act("withdrawal", w.reference, "paid")}
                             className="rounded-lg bg-emerald-400 px-3 py-2 text-xs font-bold text-slate-950"
                           >
                             Mark paid
                           </button>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => {
                               setRejectingReference(w.reference);
                               setRejectReason("");
@@ -732,7 +739,7 @@ function PaymentReview() {
                             Confirm rejection & refund
                           </button>
                           <button
-                            disabled={busy}
+                            disabled={busy || refreshing}
                             onClick={() => {
                               setRejectingReference("");
                               setRejectReason("");

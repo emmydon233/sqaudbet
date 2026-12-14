@@ -1,9 +1,12 @@
-﻿
+
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/utils/supabase/client";
+import SendMoney from "@/components/send-money";
+import UidCard from "@/components/uid-card";
+import MoneyNotifications from "@/components/money-notifications";
 
 type Wallet = {
   available_balance_kobo: number;
@@ -58,9 +61,10 @@ export default function WalletPage() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
-  const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
+  const [tab, setTab] = useState<"deposit" | "withdraw" | "send">("deposit");
 
   const [amount, setAmount] = useState("500");
+  const [senderAccountName, setSenderAccountName] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("500");
   const [withdrawBank, setWithdrawBank] = useState("");
   const [withdrawAccountName, setWithdrawAccountName] = useState("");
@@ -70,6 +74,7 @@ export default function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [accountNumberCopied, setAccountNumberCopied] = useState(false);
 
   const accountName = process.env.NEXT_PUBLIC_OPAY_ACCOUNT_NAME || "";
   const accountNumber = process.env.NEXT_PUBLIC_OPAY_ACCOUNT_NUMBER || "";
@@ -150,19 +155,70 @@ export default function WalletPage() {
   const feeKobo = Math.floor((grossKobo * 5) / 100);
   const netKobo = grossKobo - feeKobo;
 
+  async function copyReceivingAccountNumber() {
+    if (!accountNumber) return;
+
+    setError("");
+
+    const fallbackCopy = () => {
+      const textarea = document.createElement("textarea");
+      textarea.value = accountNumber;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      textarea.style.pointerEvents = "none";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      let copied = false;
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+
+      document.body.removeChild(textarea);
+      return copied;
+    };
+
+    if (fallbackCopy()) {
+      setAccountNumberCopied(true);
+      window.setTimeout(() => setAccountNumberCopied(false), 2500);
+      return;
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(accountNumber);
+      setAccountNumberCopied(true);
+      window.setTimeout(() => setAccountNumberCopied(false), 2500);
+    } catch {
+      setError("Could not copy the account number. Please select and copy it manually.");
+      setAccountNumberCopied(false);
+    }
+  }
+
   async function requestDeposit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
 
     const amountNaira = Number(amount);
+    const cleanSenderAccountName = senderAccountName.trim();
+
+    if (cleanSenderAccountName.length < 2 || cleanSenderAccountName.length > 100) {
+      setError("Enter the name registered to the bank account you are transferring from.");
+      return;
+    }
 
     if (
       !Number.isSafeInteger(amountNaira) ||
       amountNaira < 500 ||
       amountNaira > 50000
     ) {
-      setError("Deposit must be between ₦500 and ₦50,000.");
+      setError("Deposit must be between NGN 500 and NGN 50,000.");
       return;
     }
 
@@ -175,7 +231,10 @@ export default function WalletPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ amountNaira }),
+        body: JSON.stringify({
+          amountNaira,
+          senderAccountName: cleanSenderAccountName,
+        }),
       });
 
       const result = await response.json();
@@ -194,7 +253,6 @@ export default function WalletPage() {
       setBusy(false);
     }
   }
-
   async function requestWithdrawal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -298,8 +356,13 @@ export default function WalletPage() {
           </p>
         </section>
 
+        <div className="mt-6">
+          <UidCard />
+        </div>
+        <MoneyNotifications />
+
         <section className="mt-6 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-          <div className="grid grid-cols-2 border-b border-slate-800">
+          <div className="grid grid-cols-3 border-b border-slate-800">
             <button
               type="button"
               onClick={() => {
@@ -331,6 +394,22 @@ export default function WalletPage() {
             >
               Withdraw
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTab("send");
+                setError("");
+                setNotice("");
+              }}
+              className={`px-4 py-4 font-bold ${
+                tab === "send"
+                  ? "border-b-2 border-emerald-400 text-emerald-300"
+                  : "text-slate-400"
+              }`}
+            >
+              Send Money
+            </button>
           </div>
 
           <div className="p-6">
@@ -349,7 +428,20 @@ export default function WalletPage() {
                   <p className="font-semibold">{accountName || "Not configured"}</p>
 
                   <p className="mt-3 text-slate-400">Account number</p>
-                  <p className="font-semibold">{accountNumber || "Not configured"}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                    <p className="font-semibold">{accountNumber || "Not configured"}</p>
+                    <button
+                      type="button"
+                      onClick={() => void copyReceivingAccountNumber()}
+                      disabled={!accountNumber}
+                      className="rounded-lg border border-emerald-400/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-400/10 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {accountNumberCopied ? "Account number copied" : "Copy account number"}
+                    </button>
+                  </div>
+                  <p aria-live="polite" className="mt-2 text-xs text-emerald-300">
+                    {accountNumberCopied ? "Account number copied to clipboard." : ""}
+                  </p>
                 </div>
 
                 <form onSubmit={requestDeposit} className="mt-5 space-y-4">
@@ -369,7 +461,21 @@ export default function WalletPage() {
                     onChange={(e) => setAmount(e.target.value)}
                   />
 
-                  <p className="text-xs leading-5 text-slate-400">
+                                    <label htmlFor="sender-account-name" className="block text-sm font-medium">
+                    Full name of sending bank account holder
+                  </label>
+                  <input
+                    id="sender-account-name"
+                    className={inputClass}
+                    type="text"
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                    value={senderAccountName}
+                    onChange={(e) => setSenderAccountName(e.target.value)}
+                    placeholder="Enter full account holder name"
+                  />
+<p className="text-xs leading-5 text-slate-400">
                     Transfer to the account above, then submit your request.
                     Your wallet is credited only after we confirm receipt.
                   </p>
@@ -383,6 +489,12 @@ export default function WalletPage() {
                   </button>
                 </form>
               </div>
+            ) : tab === "send" ? (
+              <SendMoney
+                token={token}
+                availableKobo={wallet?.available_balance_kobo ?? 0}
+                onDone={() => void refresh()}
+              />
             ) : (
               <div className="mx-auto max-w-xl">
                 <h2 className="text-xl font-bold">Withdraw to your bank</h2>

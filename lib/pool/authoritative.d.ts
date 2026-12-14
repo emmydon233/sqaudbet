@@ -15,7 +15,7 @@ export type PoolLastShot = {
   scratch: boolean;
 };
 export type PoolSnapshot = {
-  /** Server clock (ms epoch) when the current 30 s turn began. */
+  /** Server clock (ms epoch) when the current 90 s turn began. */
   turnStartedAt?: number;
   status: string;
   currentPlayer: 0 | 1;

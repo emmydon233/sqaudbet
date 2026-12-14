@@ -70,7 +70,7 @@ function PlayingCard({
   small?: boolean;
 }) {
   const isWhot = card.shape === "Whot";
-  const imageName = isWhot ? "star" : card.shape.toLowerCase();
+  const imageName = isWhot ? "whot" : card.shape.toLowerCase();
 
   return (
     <button
@@ -91,7 +91,7 @@ function PlayingCard({
       <span className="flex flex-1 items-center justify-center">
         <img
           src={`/whot/shapes/${imageName}.png`}
-          alt={`${card.shape} symbol`}
+          alt={isWhot ? "Whot 20 card" : `${card.shape} symbol`}
           className={small ? "h-7 w-7 object-contain" : "h-10 w-10 object-contain sm:h-12 sm:w-12"}
         />
       </span>
@@ -124,7 +124,7 @@ export default function WhotPage() {
 
   const loadGame = useCallback(async (showLoader = false) => {
     if (!matchId) {
-      setError("This Whot game has no match ID. Open it from your accepted challenge.");
+      setError("Please connect with a registered user to play.");
       setLoading(false);
       return;
     }
@@ -359,7 +359,7 @@ export default function WhotPage() {
     <main className="min-h-screen bg-[#07120e] px-3 py-5 text-white sm:px-6 sm:py-8">
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onClick={handleExitGame} disabled={exitBusy || isFinished} className="text-sm text-emerald-300 transition hover:text-white disabled:opacity-50">â† Dashboard</button>
+          <button type="button" onClick={handleExitGame} disabled={exitBusy || isFinished} className="text-sm text-emerald-300 transition hover:text-white disabled:opacity-50">← Dashboard</button>
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-400">SquadBet Games</p>
             <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">WHOT<span className="text-emerald-400">.</span></h1>

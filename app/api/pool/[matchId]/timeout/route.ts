@@ -5,7 +5,7 @@ import { isPoolPaused, POOL_PAUSED_RESPONSE } from "@/lib/pool/pause";
 import { TURN_SECONDS, applyTurnTimeout, initialPoolState } from "@/lib/pool/authoritative";
 
 /**
- * Turn timer (30 s, like 8 Ball Pool). The server owns the clock: the browser can only ask
+ * Turn timer (90 s). The server owns the clock: the browser can only ask
  * "has the time run out?". The deadline comes from `turnStartedAt`, which the shot route stamps
  * with the server clock on every committed shot. If it has really passed, the turn is handed to
  * the opponent through the SAME commit RPC every shot uses. No wallet, stake or settlement code is touched.

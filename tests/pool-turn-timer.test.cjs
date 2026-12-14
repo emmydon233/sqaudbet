@@ -3,7 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const A = require("../lib/pool/authoritative.js");
 
-test("turn timer lasts 30 seconds", () => assert.strictEqual(A.TURN_SECONDS, 30));
+test("turn timer lasts 90 seconds (1 min 30 s)", () => assert.strictEqual(A.TURN_SECONDS, 90));
 
 test("timeout passes the turn to the opponent with ball in hand, and back again on a second timeout", () => {
   const s0 = A.initialPoolState();

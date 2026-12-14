@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
+import { checkMatchAccess } from "@/lib/match-access";
 
 export async function POST(
   request: NextRequest,
@@ -33,6 +34,11 @@ export async function POST(
     }
 
     const userId = authData.user.id;
+
+    const whotAccess = await checkMatchAccess(db, matchId, userId, "whot");
+    if (!whotAccess.ok) {
+      return NextResponse.json({ success: false, error: whotAccess.error }, { status: whotAccess.status });
+    }
 
     const { data: match, error: matchError } = await db
       .from("matches")

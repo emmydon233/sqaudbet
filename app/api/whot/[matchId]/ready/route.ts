@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
+import { checkMatchAccess } from "@/lib/match-access";
 
 export async function POST(
   request: NextRequest,
@@ -37,6 +38,11 @@ export async function POST(
         { success: false, error: "Invalid or expired session" },
         { status: 401 }
       );
+    }
+
+    const whotAccess = await checkMatchAccess(db, matchId, authData.user.id, "whot");
+    if (!whotAccess.ok) {
+      return NextResponse.json({ success: false, error: whotAccess.error }, { status: whotAccess.status });
     }
 
     const { data, error } = await db.rpc("whot_set_ready", {

@@ -3,6 +3,7 @@ import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
 import { checkPoolAccess } from "@/lib/pool/access";
 import { DISCONNECT_WINDOW_MS } from "@/lib/pool/pause";
 import { initialPoolState } from "@/lib/pool/authoritative";
+import { expireDueTurn } from "@/lib/pool/turn";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ matchId: string }> }) {
   const token = req.headers.get("authorization")?.replace(/^Bearer /, "");
@@ -138,5 +139,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ matchId: s
     p_match_id: matchId, p_user_id: auth.user.id,
   });
   if (timeoutError) return NextResponse.json({ success: false, error: timeoutError.message }, { status: 400 });
-  return NextResponse.json({ ...data, timeout });
+  // Server-side 90 s turn expiry: decided from the database clock, not by any browser.
+  const turnExpiry = !timeout?.settled && !data?.settled ? await expireDueTurn(db, matchId) : null;
+  return NextResponse.json({ ...data, timeout, turnExpired: turnExpiry?.expired === true });
 }

@@ -280,7 +280,7 @@ function Pool3DContent() {
         } else {
           api.shotRejected();
         }
-        setStatus(out.settled ? "Match complete Ã‚Â· winner payout recorded" : "Shot synchronized Ã‚Â· table updated");
+        setStatus(out.settled ? "Match complete · winner payout recorded" : "Shot synchronized · table updated");
       } catch {
         rollback();
         gameApi()?.shotRejected("Connection interrupted");
@@ -313,7 +313,7 @@ function Pool3DContent() {
       const res = await fetch(`/api/pool/${encodeURIComponent(matchId)}/session`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
       const data = (await res.json().catch(() => null)) as SessionPayload | null;
       if (!res.ok || !data?.success) {
-        fail(data?.error || "No valid accepted 8-ball Pool match was found. Returning to your dashboard.", true);
+        fail(data?.error || "Please connect with a registered user to play.", true);
         return;
       }
       if (cancelled) return;
@@ -329,7 +329,7 @@ function Pool3DContent() {
       setMatchLive(live);
       setIsReady(Boolean(data.players[me].ready));
       setBothReady(Boolean(data.players[0].ready && data.players[1].ready));
-      setStatus(live ? "Match live Ã‚Â· reconnecting session" : "Lobby ready Ã‚Â· waiting for both players");
+      setStatus(live ? "Match live · reconnecting session" : "Lobby ready · waiting for both players");
       stateVersionRef.current = Number(data.session?.state_version ?? 0);
       lastPlayedRef.current = stateVersionRef.current;
       setDisconnectDeadline(data.session?.disconnect_deadline ?? null);
@@ -389,7 +389,7 @@ function Pool3DContent() {
           if (next.status === "in_progress") {
             setMatchLive(true);
             gameApi()?.setMultiplayerMode(true, localIndexRef.current, true);
-            setStatus("Match live Ã‚Â· connection established");
+            setStatus("Match live · connection established");
           }
           if (typeof next.player1_ready === "boolean" && typeof next.player2_ready === "boolean") setBothReady(next.player1_ready && next.player2_ready);
           if (next.status === "completed" || next.status === "cancelled") setStatus(`Match ${next.status}`);
@@ -413,9 +413,9 @@ function Pool3DContent() {
           }
           if (session.settlement_status === "settled") {
             const note =
-              session.end_reason === "both_disconnected_refund" ? "Match cancelled Ã‚Â· both stakes refunded less entry fees"
-              : session.end_reason === "normal_8_ball" ? "Match complete Ã‚Â· winner payout recorded"
-              : "Match settled Ã‚Â· opponent disconnected";
+              session.end_reason === "both_disconnected_refund" ? "Match cancelled · both stakes refunded less entry fees"
+              : session.end_reason === "normal_8_ball" ? "Match complete · winner payout recorded"
+              : "Match settled · opponent disconnected";
             setStatus(note);
             setSettlementNote(note);
             if (session.end_reason !== "normal_8_ball") {
@@ -458,7 +458,7 @@ function Pool3DContent() {
       try {
         const response = await fetch(`/api/pool/${encodeURIComponent(matchId)}/heartbeat`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
         const out = await response.json();
-        if (out.timeout?.settled) setStatus(out.timeout.result === "refund" ? "Match cancelled Ã‚Â· both stakes refunded less fees" : "Opponent disconnected Ã‚Â· match settled");
+        if (out.timeout?.settled) setStatus(out.timeout.result === "refund" ? "Match cancelled · both stakes refunded less fees" : "Opponent disconnected · match settled");
       } catch { /* transient network failure: next heartbeat retries */ }
     };
     void ping();
@@ -494,7 +494,7 @@ function Pool3DContent() {
     };
   }, [matchId, getToken]);
 
-  // 30-second turn timer. The server owns the clock; this only draws the ring and asks the server to pass the turn
+  // 90-second (1 min 30 s) turn timer. The server owns the clock; this only draws the ring and asks the server to pass the turn
   // once time is up (the server re-checks its own clock, so an early or forged call does nothing).
   useEffect(() => {
     if (!matchId || !matchLive || result) { gameApi()?.setTurnTimer(0, null, TURN_SECONDS); return; }
@@ -582,7 +582,7 @@ function Pool3DContent() {
       setIsReady(true);
       setBothReady(Boolean(out.bothReady));
       if (out.bothReady) { setMatchLive(true); gameApi()?.setMultiplayerMode(true, localIndexRef.current, true); }
-      setStatus(out.bothReady ? "Both players ready Ã‚Â· match starting" : "You're ready Ã‚Â· waiting for opponent");
+      setStatus(out.bothReady ? "Both players ready · match starting" : "You're ready · waiting for opponent");
     } catch (error) {
       setLobbyError(error instanceof Error ? error.message : "Could not mark you ready.");
     } finally {
@@ -623,7 +623,7 @@ function Pool3DContent() {
       <div id="pool-host" ref={hostRef} aria-label="SquadBet 3D eight-ball pool game" />
 
       {loading && !lobbyError && (
-        <div className="pg-layer"><div className="pg-card"><h2>Preparing the tableÃ¢â‚¬Â¦</h2><p>Verifying your accepted challenge and loading the match.</p></div></div>
+        <div className="pg-layer"><div className="pg-card"><h2>Preparing the table…</h2><p>Verifying your accepted challenge and loading the match.</p></div></div>
       )}
 
       {lobbyError && (
@@ -641,16 +641,16 @@ function Pool3DContent() {
           <div className="pg-card">
             <h2>Match lobby</h2>
             <div className="pg-lobby-vs">@{players[0]} <span>VS</span> @{players[1]}</div>
-            <p>{status}{stake !== null ? ` Ã‚Â· Ã¢â€šÂ¦${stake.toLocaleString("en-NG")} stake` : ""}{countdown > 0 ? ` Ã‚Â· Reconnect ${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, "0")}` : ""}</p>
+            <p>{status}{stake !== null ? ` · ₦${stake.toLocaleString("en-NG")} stake` : ""}{countdown > 0 ? ` · Reconnect ${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, "0")}` : ""}</p>
             <p className="pg-sub">Opponent: {opponentName}</p>
             <div className="pg-actions">
               <button type="button" className="pg-btn" onClick={() => setDialog("exit")}>Exit</button>
               {!bothReady && (
                 <button type="button" className="pg-btn is-primary" onClick={markReady} disabled={isReady || readyBusy}>
-                  {readyBusy ? "ConfirmingÃ¢â‚¬Â¦" : isReady ? "You're ready Ã‚Â· waiting" : "I'm ready"}
+                  {readyBusy ? "Confirming…" : isReady ? "You're ready · waiting" : "I'm ready"}
                 </button>
               )}
-              {bothReady && <span className="pg-sub">Both players are ready Ã‚Â· startingÃ¢â‚¬Â¦</span>}
+              {bothReady && <span className="pg-sub">Both players are ready · starting…</span>}
             </div>
           </div>
         </div>
@@ -663,7 +663,7 @@ function Pool3DContent() {
             <p>Leaving starts the reconnect countdown. If you don&apos;t return in time, the match is settled under SquadBet&apos;s existing disconnect rules and your opponent is notified.</p>
             <div className="pg-actions">
               <button type="button" className="pg-btn is-primary" onClick={() => setDialog(null)} disabled={exiting} autoFocus>Stay in match</button>
-              <button type="button" className="pg-btn is-danger" onClick={confirmExit} disabled={exiting}>{exiting ? "LeavingÃ¢â‚¬Â¦" : "Leave match"}</button>
+              <button type="button" className="pg-btn is-danger" onClick={confirmExit} disabled={exiting}>{exiting ? "Leaving…" : "Leave match"}</button>
             </div>
           </div>
         </div>
@@ -678,9 +678,9 @@ function Pool3DContent() {
               <li><b>Power:</b> drag the power bar down to pull the cue back, then release to shoot. Release near the top to cancel. On desktop you can also hold the left mouse button or Space and release.</li>
               <li><b>Spin:</b> tap the cue ball diagram to choose where the tip strikes. Top = follow, bottom = draw, sides = English. Double-tap to reset.</li>
               <li><b>Ball in hand:</b> after a foul, drag the cue ball anywhere legal before you shoot.</li>
-              <li><b>Keyboard:</b> Ã¢â€ Â Ã¢â€ â€™ aim (Shift = fine), Ã¢â€ â€˜ Ã¢â€ â€œ power, hold Space then release to shoot.</li>
+              <li><b>Keyboard:</b> ← → aim (Shift = fine), ↑ ↓ power, hold Space then release to shoot.</li>
             </ul>
-            <p><b>Rules:</b> pocket all your solids (1Ã¢â‚¬â€œ7) or stripes (9Ã¢â‚¬â€œ15), then the 8-ball. You keep shooting while you pocket your own group. Scratching, missing every ball, or hitting the wrong group first is a foul and gives your opponent ball in hand. Pocketing the 8-ball early, or scratching on it, loses the match. The server decides every result.</p>
+            <p><b>Rules:</b> pocket all your solids (1–7) or stripes (9–15), then the 8-ball. You keep shooting while you pocket your own group. Scratching, missing every ball, or hitting the wrong group first is a foul and gives your opponent ball in hand. Pocketing the 8-ball early, or scratching on it, loses the match. The server decides every result.</p>
             <div className="pg-actions"><button type="button" className="pg-btn is-primary" onClick={() => setDialog(null)}>Got it</button></div>
           </div>
         </div>
@@ -734,7 +734,7 @@ function Pool3DContent() {
 
 export default function Pool3DPage() {
   return (
-    <Suspense fallback={<main className="pool-game-shell pg-root"><div className="pg-layer"><div className="pg-card"><h2>Loading 8-Ball PoolÃ¢â‚¬Â¦</h2></div></div></main>}>
+    <Suspense fallback={<main className="pool-game-shell pg-root"><div className="pg-layer"><div className="pg-card"><h2>Loading 8-Ball Pool…</h2></div></div></main>}>
       <Pool3DContent />
     </Suspense>
   );

@@ -1,9 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../utils/supabase/client";
 import { queueNaijaPopup } from "../../lib/naija/popup-bus";
+import { USERNAME_TAKEN_MESSAGE, USERNAME_TAKEN_TITLE, usernameFormatProblem } from "../../lib/username";
+
+type UsernameStatus = "idle" | "checking" | "available" | "taken" | "invalid" | "error";
+
+async function checkUsername(name: string): Promise<UsernameStatus> {
+  try {
+    const res = await fetch(`/api/users/check-username?username=${encodeURIComponent(name)}`, { cache: "no-store" });
+    if (res.status === 400) return "invalid";
+    if (!res.ok) return "error";
+    const data = await res.json();
+    return data.available === true ? "available" : "taken";
+  } catch {
+    return "error";
+  }
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -15,6 +30,28 @@ export default function RegisterPage() {
   const [city, setCity] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [remoteCheck, setRemoteCheck] = useState<{ name: string; status: UsernameStatus } | null>(null);
+
+  // Live availability feedback while typing (debounced). The server re-checks on submit and the
+  // database unique index is the final guarantee.
+  const trimmedName = username.trim();
+  const usernameStatus: UsernameStatus = !trimmedName
+    ? "idle"
+    : usernameFormatProblem(trimmedName)
+      ? "invalid"
+      : remoteCheck && remoteCheck.name === trimmedName
+        ? remoteCheck.status
+        : "checking";
+
+  useEffect(() => {
+    if (!trimmedName || usernameFormatProblem(trimmedName)) return;
+    let active = true;
+    const t = window.setTimeout(async () => {
+      const result = await checkUsername(trimmedName);
+      if (active) setRemoteCheck({ name: trimmedName, status: result });
+    }, 400);
+    return () => { active = false; window.clearTimeout(t); };
+  }, [trimmedName]);
 
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -35,6 +72,13 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      const latest = await checkUsername(cleanUsername);
+      if (latest === "taken") {
+        setRemoteCheck({ name: cleanUsername, status: "taken" });
+        setMessage(`${USERNAME_TAKEN_TITLE}: ${USERNAME_TAKEN_MESSAGE}`);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -49,6 +93,13 @@ export default function RegisterPage() {
       });
 
       if (error) {
+        // A simultaneous registration can win the name between the check and the insert; the
+        // database rejects the second one. Re-check so the user sees the right message.
+        if (/database error|username|duplicate|unique/i.test(error.message) && (await checkUsername(cleanUsername)) === "taken") {
+          setRemoteCheck({ name: cleanUsername, status: "taken" });
+          setMessage(`${USERNAME_TAKEN_TITLE}: ${USERNAME_TAKEN_MESSAGE}`);
+          return;
+        }
         setMessage(error.message);
         return;
       }
@@ -89,7 +140,13 @@ export default function RegisterPage() {
               <input id="username" autoComplete="username" required minLength={3} maxLength={20}
                 pattern="[A-Za-z0-9_]+" title="Use 3-20 letters, numbers, or underscores."
                 value={username} onChange={(e) => setUsername(e.target.value)}
-                className={inputClass} placeholder="e.g. SquadKing7" />
+                className={inputClass} placeholder="e.g. SquadKing7" aria-describedby="username-status" />
+              <p id="username-status" aria-live="polite" className={`mt-1 text-xs ${usernameStatus === "available" ? "text-emerald-300" : usernameStatus === "taken" || usernameStatus === "invalid" ? "text-red-300" : "text-slate-400"}`}>
+                {usernameStatus === "checking" && "Checking availability..."}
+                {usernameStatus === "available" && "Username is available."}
+                {usernameStatus === "taken" && `${USERNAME_TAKEN_TITLE}. ${USERNAME_TAKEN_MESSAGE}`}
+                {usernameStatus === "invalid" && "Use 3-20 letters, numbers, or underscores."}
+              </p>
             </div>
 
             <div>
@@ -127,7 +184,7 @@ export default function RegisterPage() {
               </p>
             )}
 
-            <button type="submit" disabled={loading}
+            <button type="submit" disabled={loading || usernameStatus === "taken" || usernameStatus === "invalid" || usernameStatus === "checking"}
               className="w-full rounded-lg bg-emerald-400 px-4 py-3 font-bold text-slate-950 hover:bg-emerald-300 disabled:opacity-60">
               {loading ? "Creating account..." : "Create account"}
             </button>
