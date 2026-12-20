@@ -413,7 +413,7 @@ function Pool3DContent() {
           }
           if (session.settlement_status === "settled") {
             const note =
-              session.end_reason === "both_disconnected_refund" ? "Match cancelled · both stakes refunded less entry fees"
+              session.end_reason === "both_disconnected_refund" ? "Both players exited the match before the 5-minute reconnection period expired. Your stake has been refunded."
               : session.end_reason === "normal_8_ball" ? "Match complete · winner payout recorded"
               : "Match settled · opponent disconnected";
             setStatus(note);
@@ -423,7 +423,7 @@ function Pool3DContent() {
               const refund = session.end_reason === "both_disconnected_refund";
               const won = !refund && !!session.winner_id && session.winner_id === userIdRef.current;
               if (!refund && session.winner_id && matchId && userIdRef.current) queueGameResultPopup("pool", matchId, userIdRef.current, won);
-              setResult((prev) => prev ?? { won, title: refund ? "Match cancelled" : won ? "Victory" : "Match over", text: note });
+              setResult((prev) => prev ?? { won, title: refund ? "Stakes Refunded" : won ? "Victory" : "Match over", text: note });
             }
           }
         })

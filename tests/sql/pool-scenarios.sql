@@ -4,13 +4,16 @@
 -- P1=...a  P2=...b ; stake N1,000 => net 95000 kobo each, reserved already held.
 insert into wallets(user_id,available_balance_kobo,reserved_balance_kobo) values
  ('00000000-0000-0000-0000-00000000000a',100,95000),('00000000-0000-0000-0000-00000000000b',200,95000),
- ('00000000-0000-0000-0000-00000000000c',100,95000),('00000000-0000-0000-0000-00000000000d',200,95000);
+ ('00000000-0000-0000-0000-00000000000c',100,95000),('00000000-0000-0000-0000-00000000000d',200,95000),
+ ('00000000-0000-0000-0000-00000000000e',100,95000),('00000000-0000-0000-0000-00000000000f',200,95000);
 insert into matches(id,player1_id,player2_id,game,stake_amount,status) values
  ('30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b','8-ball Pool',1000,'in_progress'),
- ('30000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000d','8-ball Pool',1000,'in_progress');
+ ('30000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000d','8-ball Pool',1000,'in_progress'),
+ ('30000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-00000000000e','00000000-0000-0000-0000-00000000000f','8-ball Pool',1000,'in_progress');
 insert into pool_game_sessions(match_id,game_state,started_at) values
  ('30000000-0000-0000-0000-000000000001','{"stake_net_kobo":95000}',now()),
- ('30000000-0000-0000-0000-000000000002','{"stake_net_kobo":95000}',now());
+ ('30000000-0000-0000-0000-000000000002','{"stake_net_kobo":95000}',now()),
+ ('30000000-0000-0000-0000-000000000003','{"stake_net_kobo":95000}',now()-interval '2 minutes');
 
 -- Scenario 1: ONE player leaves -> no refund, 5-minute window starts.
 set test.uid='00000000-0000-0000-0000-00000000000a';
@@ -46,3 +49,14 @@ select 'S4 repeat: ' || pool_resolve_disconnect('30000000-0000-0000-0000-0000000
 select 'S4 winner wallet avail=' || available_balance_kobo || ' reserved=' || reserved_balance_kobo from wallets where user_id='00000000-0000-0000-0000-00000000000d';
 select 'S4 payout rows: ' || count(*) from wallet_ledger where entry_type='payout';
 select 'S4 refund after forfeit: ' || pool_refund_both_disconnected('30000000-0000-0000-0000-000000000002')::text;
+
+-- Scenario 5: BOTH players silently absent (no disconnect flags yet).
+-- The absence timestamps are inferred from their last heartbeats; refund immediately.
+update pool_game_sessions
+set player1_last_seen=now()-interval '90 seconds',
+    player2_last_seen=now()-interval '80 seconds'
+where match_id='30000000-0000-0000-0000-000000000003';
+select 'S5 silent mutual refund: ' || pool_refund_if_both_absent('30000000-0000-0000-0000-000000000003')::text;
+select 'S5 ledger refunds: ' || count(*) from wallet_ledger where entry_type='refund';
+select 'S5 session: ' || settlement_status || ' / ' || end_reason
+from pool_game_sessions where match_id='30000000-0000-0000-0000-000000000003';

@@ -72,6 +72,19 @@ export async function POST(
       );
     }
 
+    // Resolve an expired reconnect deadline before accepting any move. The SQL
+    // function locks the match/session and makes the forfeit/refund idempotent.
+    const { data: disconnectResult, error: disconnectError } = await db.rpc("whot_resolve_disconnect", {
+      p_match_id: matchId, p_user_id: userId,
+    });
+    if (disconnectError) {
+      console.error("Whot disconnect resolution error:", disconnectError);
+      return NextResponse.json({ success: false, error: "Could not verify match presence" }, { status: 500 });
+    }
+    if (disconnectResult?.settled) {
+      return NextResponse.json({ success: false, settled: true, ...disconnectResult, error: "This match has been settled." }, { status: 409 });
+    }
+
     // PAUSE: while either player is disconnected (server-recorded disconnect time) the whole match is frozen for BOTH
     // players. Every game action - play, draw, pass, choose shape, market - is refused here, so bypassing the
     // disabled buttons (manual API calls, stale tabs, duplicate requests) changes nothing.

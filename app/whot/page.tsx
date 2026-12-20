@@ -285,6 +285,7 @@ export default function WhotPage() {
       game.status === "cancelled" ||
       game.settlementStatus === "paid" ||
       game.settlementStatus === "refunded" ||
+      game.settlementStatus === "settled" ||
       game.winnerId
     ),
   );
@@ -500,6 +501,15 @@ export default function WhotPage() {
           Live multiplayer Whot. Your opponent's cards remain hidden; moves are validated by the server.
         </footer>
       </div>
+      {game.settlementStatus === "refunded" && game.endReason === "both_disconnected_refund" && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4" role="presentation">
+          <section className="w-full max-w-md rounded-2xl border border-emerald-400/30 bg-[#0b1b14] p-6 text-center shadow-2xl" role="alertdialog" aria-modal="true" aria-labelledby="whot-refund-title">
+            <h2 id="whot-refund-title" className="text-2xl font-black text-emerald-300">Stakes Refunded</h2>
+            <p className="mt-3 text-sm leading-6 text-white/85">Both players exited the match before the 5-minute reconnection period expired. Your stake has been refunded.</p>
+            <a href="/dashboard" className="mt-6 inline-block rounded-xl bg-emerald-400 px-6 py-3 font-bold text-[#07120e]">Back to dashboard</a>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

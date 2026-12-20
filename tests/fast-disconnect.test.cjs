@@ -44,7 +44,7 @@ async function runHeartbeat({ otherLastSeen, matchStatus = "in_progress", existi
   return { out, updates };
 }
 
-test("heartbeat marks a silent opponent disconnected (conditional on 'not already flagged' and 'silent > 12 s')", async (t) => {
+test("heartbeat marks a silent opponent disconnected (conditional on 'not already flagged' and 'silent > 20 s')", async (t) => {
   const r = await runHeartbeat({ otherLastSeen: null }); if (!r) return t.skip("typescript not available");
   const u = r.updates.find((x) => x.table === "pool_game_sessions" && x.update && "player2_disconnected_at" in x.update);
   assert.ok(u, "expected an update that flags player2 when player1 sends the heartbeat");
@@ -55,7 +55,7 @@ test("heartbeat marks a silent opponent disconnected (conditional on 'not alread
   assert.strictEqual(f["eq:settlement_status"], "pending", "never touches a settled match");
   const cutoff = Date.parse(f["lt:player2_last_seen"]);
   const age = Date.now() - cutoff;
-  assert.ok(age > 11_000 && age < 13_000, "stale cutoff should be about 12 s, got " + age);
+  assert.ok(age > 19_000 && age < 21_000, "stale cutoff should be about 12 s, got " + age);
 });
 
 test("player 2's heartbeat flags player 1, and an existing deadline is kept (not extended)", async (t) => {

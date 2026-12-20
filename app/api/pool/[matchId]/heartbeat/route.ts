@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/utils/supabase/server-admin";
 import { checkPoolAccess } from "@/lib/pool/access";
 import { DISCONNECT_WINDOW_MS } from "@/lib/pool/pause";
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ matchId: s
       : "player1_disconnected_at";
 
     const now = new Date();
-    const staleCutoff = new Date(now.getTime() - 12_000).toISOString();
+    const staleCutoff = new Date(now.getTime() - 20_000).toISOString();
     const disconnectedAt = now.toISOString();
 
     const deadline = before.disconnect_deadline ??

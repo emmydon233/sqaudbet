@@ -186,7 +186,7 @@ function freshDb(name, files) {
 const skipDb = !pg && "SB_TEST_PG not set (needs a throwaway Postgres)";
 
 test("DB Pool: single disconnect, reconnect, immediate mutual refund, no duplicates, forfeit once", { skip: skipDb }, () => {
-  freshDb("sbt_pool", ["tests/sql/accept-challenge-stubs.sql", "tests/sql/pool-stubs.sql", "supabase/migrations/202612100001_pool_immediate_mutual_refund.sql"]);
+  freshDb("sbt_pool", ["tests/sql/accept-challenge-stubs.sql", "tests/sql/pool-stubs.sql", "supabase/migrations/202612100001_pool_immediate_mutual_refund.sql", "supabase/migrations/202612140001_pool_refund_both_absent.sql", "supabase/migrations/202612140004_pool_deadline_and_cron_fix.sql"]);
   const out = psql("sbt_pool", ["-t", "-A", "-f", "tests/sql/pool-scenarios.sql"]).stdout;
   assert.match(out, /S1 resolve \(deadline in future\): .*"settled": false/);
   assert.match(out, /S1 ledger rows: 0/);
@@ -202,6 +202,8 @@ test("DB Pool: single disconnect, reconnect, immediate mutual refund, no duplica
   assert.match(out, /S4 forfeit: .*"result": "forfeit"/);
   assert.match(out, /S4 payout rows: 1/);
   assert.match(out, /S4 refund after forfeit: .*"result": "already_settled"/);
+  assert.match(out, /S5 silent mutual refund: .*"result": "refund"/);
+  assert.match(out, /S5 session: settled \/ both_disconnected_refund/);
 });
 
 test("DB UID/username/transfer: uniqueness, case-insensitivity, atomic idempotent transfers", { skip: skipDb }, () => {
